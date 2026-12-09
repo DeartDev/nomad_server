@@ -243,7 +243,14 @@ done
 log_paso "6/6 · Comprobación de exposición"
 
 if (( MODO_CHECK == 0 )); then
-    ESCUCHA="$(ss -Hltn "sport = :${SYNC_PUERTO}" | awk '{print $4}')"
+    # Tras cambiar las direcciones, Syncthing cierra el socket por defecto
+    # (*:22000) unos segundos después, no en el momento: se espera a que se
+    # asiente antes de juzgar.
+    for _ in $(seq 1 15); do
+        ESCUCHA="$(ss -Hltn "sport = :${SYNC_PUERTO}" | awk '{print $4}' | paste -sd' ')"
+        [[ "${ESCUCHA}" == "${TS_IP}:${SYNC_PUERTO}" ]] && break
+        sleep 2
+    done
     if [[ "${ESCUCHA}" == "${TS_IP}:${SYNC_PUERTO}" ]]; then
         log_ok "El protocolo escucha solo en ${TS_IP}:${SYNC_PUERTO}."
     else
