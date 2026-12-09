@@ -262,7 +262,7 @@ if (( MODO_CHECK == 0 )); then
     else
         log_error "La interfaz web escucha en: ${GUI_ESCUCHA:-nada}. Esperado: ${SYNC_GUI}."
     fi
-    if ss -Hlun "sport = :${SYNC_PUERTO}" | grep -q .; then
+    if ss -Hlun "sport = :${SYNC_PUERTO}" | contiene .; then
         log_aviso "Hay un socket UDP en ${SYNC_PUERTO} (QUIC). No sale de Tailscale por el cortafuegos, pero no debería existir."
     fi
 fi

@@ -86,6 +86,7 @@ Estas no van a `/etc`, sino al directorio del servicio dentro de `${DATOS_RAIZ}`
 | `cloudflared/config.yml` | `${CF_CONFIG_DIR}/config.yml` | `11_cloudflared.sh` | [11](../docs/11_cloudflared_y_dominio.md) |
 | `cloudflared/docker-compose.yml` | `${CF_CONFIG_DIR}/docker-compose.yml` | `11_cloudflared.sh` | [11](../docs/11_cloudflared_y_dominio.md) |
 | `observabilidad/docker-compose.yml` | `${DATOS_RAIZ}/observabilidad/docker-compose.yml` | `13_observabilidad.sh` | [13](../docs/13_observabilidad.md) |
+| `sincronizacion/docker-compose.yml` | `${DATOS_RAIZ}/sincronizacion/docker-compose.yml` | `19_sincronizacion.sh` | [19](../docs/19_sincronizacion_workstations.md) |
 | `proyecto-ejemplo/docker-compose.yml` | `${DATOS_RAIZ}/<proyecto>/docker-compose.yml` | — (la copias tú) | [12](../docs/12_despliegue_de_proyectos.md) |
 | `proyecto-ejemplo/env.example` | `${DATOS_RAIZ}/<proyecto>/.env.example` | — (la copias tú) | [12](../docs/12_despliegue_de_proyectos.md) |
 

@@ -28,7 +28,7 @@ esa opción, *cómo verificar* que funcionó y *qué hacer* cuando falla.
 | Principio | Cómo se materializa |
 |---|---|
 | **Reproducibilidad** | Cero valores inventados sobre la marcha: todo sale de `config/servidor.env`. Cada paso tiene comando exacto y salida esperada. |
-| **Consistencia** | Los 19 capítulos de procedimiento comparten la misma estructura de 10 secciones. Siempre sabes dónde mirar. |
+| **Consistencia** | Los 20 capítulos de procedimiento comparten la misma estructura de 10 secciones. Siempre sabes dónde mirar. |
 | **Dos vías, un resultado** | Cada capítulo se puede ejecutar con su script o a mano, comando a comando. Las dos rutas están escritas enteras y producen lo mismo. |
 | **Robustez** | Todo script es idempotente y admite `--check` para simular. Nada se sobrescribe sin copia de seguridad previa. |
 | **Seguridad** | Nada se expone a internet. SSH solo con llaves. Firewall con política de denegación por defecto. Ningún contenedor publica puertos al host. |
@@ -182,6 +182,7 @@ que no los saltes: el 06 da por hecho lo que hizo el 05.
 | 16 | [Recuperación ante desastres](docs/16_recuperacion_ante_desastres.md) | Volver a estar en pie tras un fallo grave |
 | 17 | [Auditoría automática](docs/17_auditoria_del_servidor.md) | Que las comprobaciones se ejecuten solas y te avisen |
 | 18 | [Pantalla extendida](docs/18_pantalla_extendida.md) | El panel del HP como segunda pantalla (o principal) del portátil, desde Fedora o Windows 11 |
+| 19 | [Sincronización entre workstations](docs/19_sincronizacion_workstations.md) | Syncthing como puente cifrado (no confiable) y repos git desnudos, solo por Tailscale |
 
 ### Anexos transversales
 
@@ -293,7 +294,7 @@ Todos los capítulos tienen exactamente las mismas 10 secciones, en el mismo ord
 ```
 nomad_server/
 ├── config/servidor.env.example   Todas las variables del despliegue, comentadas
-├── docs/                         Los 19 capítulos + 5 anexos transversales
+├── docs/                         Los 20 capítulos + 5 anexos transversales
 ├── scripts/
 │   ├── lib/common.sh             Biblioteca de los scripts: registro, validaciones, idempotencia
 │   ├── lib/entorno.sh            Se importa con 'source' para trabajar a mano
