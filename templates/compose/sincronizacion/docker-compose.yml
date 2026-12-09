@@ -1,0 +1,64 @@
+# ===========================================================================
+#  nomad_server — Syncthing, puente de sincronización entre workstations
+#  Destino  : ${DATOS_RAIZ}/sincronizacion/docker-compose.yml
+#  Generado por scripts/19_sincronizacion.sh
+#  Capítulo : docs/19_sincronizacion_workstations.md
+#
+#  El servidor es el nodo SIEMPRE ENCENDIDO de la malla: las workstations no
+#  necesitan coincidir encendidas para sincronizarse entre sí. Recibe las
+#  carpetas como dispositivo NO CONFIABLE ("untrusted"): guarda los datos
+#  cifrados con la contraseña de cada carpeta, que nunca llega al servidor.
+#  Es la respuesta a que el disco del servidor no va cifrado (capítulo 00 § 3.3).
+#
+#  Red del host, no puertos publicados, por dos motivos:
+#    · Syncthing escucha SOLO en ${TS_IP}:${SYNC_PUERTO}, que el cortafuegos ya
+#      admite por tailscale0. Publicar con Docker ataría el arranque del
+#      contenedor a que exista la interfaz de Tailscale; Syncthing, en cambio,
+#      reintenta el socket hasta que aparece.
+#    · La interfaz web queda en ${SYNC_GUI}, solo en la loopback. Se llega con
+#      un túnel SSH (ver el capítulo) y nunca por Traefik ni Cloudflare.
+#
+#  Las opciones de red (direcciones, descubrimiento, relés) NO están aquí: las
+#  fija el script por la API REST tras el arranque, porque viven en config.xml.
+#
+#  CÓMO APLICARLA A MANO (equivalente a lo que hace el script)
+#
+#      cd ~/nomad_server
+#      source scripts/lib/entorno.sh
+#      mkdir -p ${DATOS_RAIZ}/sincronizacion/datos
+#      nomad_plantilla compose/sincronizacion/docker-compose.yml \
+#          > ${DATOS_RAIZ}/sincronizacion/docker-compose.yml
+#      cd ${DATOS_RAIZ}/sincronizacion && docker compose config && docker compose up -d
+#
+#  Comprueba que no quedó ninguna variable sin sustituir:
+#      grep -n '^[^#]*\${' ${DATOS_RAIZ}/sincronizacion/docker-compose.yml && echo REVISAR || echo CORRECTO
+# ===========================================================================
+
+services:
+
+  syncthing:
+    image: ${SYNC_IMAGEN}
+    container_name: syncthing
+    hostname: ${SERVIDOR_HOSTNAME}
+    restart: unless-stopped
+    network_mode: host
+
+    environment:
+      # Mismo uid/gid que el administrador: los archivos de datos/ le
+      # pertenecen y restic los lee sin permisos especiales.
+      PUID: "${SYNC_PUID}"
+      PGID: "${SYNC_PGID}"
+      STGUIADDRESS: "${SYNC_GUI}"
+      # La versión la fija SYNC_IMAGEN; nunca se autoactualiza dentro.
+      STNOUPGRADE: "1"
+
+    volumes:
+      # config/ (claves del dispositivo, config.xml, índice) y carpetas/ (los
+      # datos cifrados). Todo dentro de ${DATOS_RAIZ}: entra en el respaldo.
+      - ${DATOS_RAIZ}/sincronizacion/datos:/var/syncthing
+
+    security_opt:
+      - no-new-privileges:true
+
+    # La imagen oficial ya trae HEALTHCHECK contra /rest/noauth/health en
+    # 127.0.0.1:8384; por eso SYNC_GUI debe seguir en ese puerto.
