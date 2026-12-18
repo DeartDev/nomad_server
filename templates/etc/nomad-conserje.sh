@@ -59,11 +59,14 @@ vistos=""
 #   observabilidad el intermediario del socket monta /var/run/docker.sock
 #                  (cap. 13), que es justo lo que prohíbe la regla 2
 #   cloudflared    el túnel monta sus credenciales del host (cap. 11)
+#   sincronizacion Syncthing usa la red del host y no pasa por Traefik
+#                  (cap. 19); su healthcheck lo trae la imagen, no el compose,
+#                  y la regla 5 solo mira el compose
 #   auditoria      no es un proyecto, es este capítulo
 #
 # Medirlos con la vara equivocada produce tres fallos todos los días, y una
 # alarma que suena siempre deja de ser una alarma.
-infraestructura="traefik observabilidad cloudflared auditoria"
+infraestructura="traefik observabilidad cloudflared sincronizacion auditoria"
 
 for compose in "${datos_raiz}"/*/docker-compose.yml; do
     [[ -f "${compose}" ]] || continue

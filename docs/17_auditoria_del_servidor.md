@@ -149,8 +149,9 @@ y parezca que la vigilancia está rota.
 
 ### 3.7 La infraestructura no se mide con el anexo 96
 
-El conserje **no revisa** `traefik`, `observabilidad`, `cloudflared` ni `auditoria`. No es una
-excepción de conveniencia: esos directorios los montan los propios capítulos 10, 11, 13 y 17, e
+El conserje **no revisa** `traefik`, `observabilidad`, `cloudflared`, `sincronizacion` ni
+`auditoria`. No es una excepción de conveniencia: esos directorios los montan los propios capítulos
+10, 11, 13, 17 y 19, e
 incumplen el contrato **a propósito**, porque el contrato está escrito para lo que va *detrás* del
 proxy, no para el proxy.
 
@@ -159,6 +160,7 @@ proxy, no para el proxy.
 | `traefik` | Regla 1. Publica el punto de entrada interno en el host: es su trabajo (capítulo 10) |
 | `observabilidad` | Regla 2. El intermediario del socket monta `/var/run/docker.sock`, que es la pieza que evita que lo monten Traefik y Dozzle (capítulo 13) |
 | `cloudflared` | Monta las credenciales del túnel desde el host (capítulo 11) |
+| `sincronizacion` | Usa la red del host y no pasa por Traefik: es un puente entre workstations por Tailscale, no un servicio publicado (capítulo 19). Su *healthcheck* lo trae la imagen y la regla 5 solo mira el compose |
 | `auditoria` | No es un proyecto, es este capítulo |
 
 Medirlos con la vara equivocada producía **tres fallos todos los días**, y una alarma que suena
@@ -538,7 +540,7 @@ El servidor vuelve exactamente al estado anterior; **ningún otro capítulo depe
 | `--check` nunca baja de cero cambios y siempre reescribe los mismos ficheros | Un modo con cero inicial (`0750`) frente a lo que devuelve `stat -c '%a'` (`750`): nunca casan | Corregido en `lib/common.sh`, que ahora normaliza los dos antes de compararlos |
 | `sed: can't read ....auditoria: Permission denied` seguido de «no cumple el anexo 96» | Un informe con el grupo antiguo. **No poder leerlo no es incumplir**: el mensaje de incumplimiento es engañoso | `sudo ./scripts/17_auditoria.sh`. Desde esta versión el verificador distingue los dos casos |
 | `verificar_sistema.sh` dice que no hay `sello.txt`, pero con `sudo cat` sí está | El directorio de informes tiene el grupo del usuario de la auditoría en vez del tuyo, así que no puedes entrar. El mensaje engaña: no es que falte, es que no se ve | `sudo ./scripts/17_auditoria.sh`, que corrige dueño, grupo y modo de lo que ya existía |
-| El verificador dice que `traefik` u `observabilidad` no cumplen el anexo 96 | Versión anterior del conserje: medía la infraestructura con la vara de los proyectos | Actualiza el repositorio y reinstala con `sudo ./scripts/17_auditoria.sh`. El conserje retira solo los informes huérfanos |
+| El verificador dice que `traefik`, `observabilidad` o `sincronizacion` no cumplen el anexo 96 | Versión anterior del conserje: medía la infraestructura con la vara de los proyectos | Actualiza el repositorio y reinstala con `sudo ./scripts/17_auditoria.sh`. El conserje retira solo los informes huérfanos |
 | Un proyecto nuevo no dispara el conserje | `systemd.path` no es recursivo | Es una limitación conocida, explicada en § 3.6. La revisión diaria lo cubre en menos de 24 h |
 | `El uid 10000 ya está ocupado` | Otro usuario tiene ese uid | Elige otro por encima de 10000 con `variables.sh --fijar AUDITORIA_UID=<otro>` |
 | El script se niega: `pertenece al grupo 'docker'` | Alguien metió al usuario en un grupo con privilegios | `sudo gpasswd -d ${AUDITORIA_USUARIO} docker`. Pertenecer a `docker` equivale a ser root |
