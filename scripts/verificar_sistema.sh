@@ -183,16 +183,42 @@ verificar_seguridad() {
         fallo "Las actualizaciones automáticas NO están habilitadas."
     fi
 
-    # Nada debe escuchar en 0.0.0.0 salvo SSH.
+    # Nada debe escuchar en 0.0.0.0 salvo SSH y los puertos que el
+    # administrador declara en ESCUCHAS_PERMITIDAS.
+    #
+    # El criterio de fondo es el del capítulo 07 § 5: importa lo que deja pasar
+    # el cortafuegos, no dónde escucha un proceso. Por la LAN, nftables solo
+    # admite SSH; por Tailscale lo admite todo. Así que un puerto en 0.0.0.0
+    # que no es SSH solo es alcanzable desde la tailnet. Hay programas que no
+    # permiten elegir la dirección de escucha (el modo LAN de PhoneBox, por
+    # ejemplo, existe justo para que el teléfono llegue por Tailscale): para
+    # esos, la lista. Se avisan, no se dan por buenos en silencio, para que
+    # cada informe recuerde que siguen ahí.
     local escuchando
-    escuchando="$(ss -tlnH 2>/dev/null | awk '{print $4}' | grep -E '^(0\.0\.0\.0|\*|\[::\]):' || true)"
-    local inesperados
-    inesperados="$(grep -vc ":${SSH_PUERTO:-22}\$" <<<"${escuchando}" 2>/dev/null || true)"
-    if [[ -z "${escuchando}" ]] || (( inesperados == 0 )); then
-        log_ok "Solo SSH escucha en todas las interfaces."
+    escuchando="$(ss -tlnH 2>/dev/null | awk '{print $4}' | grep -E '^(0\.0\.0\.0|\*|\[::\]):' | sort -u || true)"
+    local -a inesperados=() permitidos=()
+    local direccion puerto
+    while IFS= read -r direccion; do
+        [[ -n "${direccion}" ]] || continue
+        puerto="${direccion##*:}"
+        if [[ "${puerto}" == "${SSH_PUERTO:-22}" ]]; then
+            continue
+        fi
+        # 'case' y no 'grep -qw': mismo motivo que en nomad-conserje.sh (pipefail).
+        case " ${ESCUCHAS_PERMITIDAS:-} " in
+            *" ${puerto} "*) permitidos+=("${direccion}") ;;
+            *)               inesperados+=("${direccion}") ;;
+        esac
+    done <<<"${escuchando}"
+
+    if (( ${#inesperados[@]} == 0 )); then
+        log_ok "Solo SSH escucha en todas las interfaces, salvo lo declarado en ESCUCHAS_PERMITIDAS."
     else
         fallo "Hay servicios escuchando en 0.0.0.0 además de SSH:"
-        grep -v ":${SSH_PUERTO:-22}\$" <<<"${escuchando}" | sed 's/^/          /' >&2
+        printf '          %s\n' "${inesperados[@]}" >&2
+    fi
+    if (( ${#permitidos[@]} > 0 )); then
+        aviso "Escuchas declaradas en ESCUCHAS_PERMITIDAS (solo alcanzables por Tailscale): ${permitidos[*]}"
     fi
 }
 

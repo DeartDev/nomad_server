@@ -713,6 +713,15 @@ contenedores.
 > `udp 41641` de Tailscale. Lo que escuche en todas las interfaces pero no tenga regla que lo abra
 > no está expuesto; conviene saber que está ahí, pero no es un fallo.
 >
+> **La interfaz de Tailscale es la salvedad.** El cortafuegos acepta todo lo que llega por
+> `tailscale0`, así que un puerto en `0.0.0.0` queda abierto a toda tu tailnet aunque ninguna regla
+> lo nombre. `verificar_sistema.sh` lo da por fallo, salvo que lo declares en
+> `ESCUCHAS_PERMITIDAS` (por ejemplo `variables.sh --fijar ESCUCHAS_PERMITIDAS="8766"`). Resérvala
+> para programas que no dejan elegir la dirección de escucha, como el modo LAN de PhoneBox, que
+> existe justo para que el teléfono llegue por Tailscale. Lo declarado sigue saliendo como aviso
+> en cada informe de la auditoría (capítulo [17](17_auditoria_del_servidor.md)), y no tapa nunca
+> un `docker-proxy`: esos los vigila aparte la sección de Docker del verificador.
+>
 > **Con una excepción que invierte el razonamiento: `docker-proxy`.** Docker inserta sus propias
 > reglas de reenvío y **no pasa por la cadena de entrada**, así que un puerto publicado por Docker
 > en `0.0.0.0` está expuesto aunque nftables no lo abra — el cortafuegos del capítulo
