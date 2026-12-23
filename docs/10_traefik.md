@@ -232,7 +232,7 @@ acabara con una versión distinta.
 |---|---|---|
 | `seguridad` | Cabeceras: `nosniff`, `frameDeny`, `Referrer-Policy`, `Permissions-Policy` (HSTS no, ver abajo) | Automático en todo el tráfico público |
 | `compresion` | Comprime respuestas, saltando lo ya comprimido | Automático en todo el tráfico público |
-| `limite-peticiones` | 100 peticiones por minuto | Por proyecto, cuando tenga sentido |
+| `limite-peticiones` | 100 peticiones por minuto y visitante, según `Cf-Connecting-Ip` | Por proyecto, cuando tenga sentido |
 | `limite-estricto` | 10 por minuto, para formularios de acceso | Por proyecto |
 | `solo-privada` | Solo desde LAN, Tailscale o la red de contenedores | Panel y herramientas de operación |
 | `publico` / `interno` | Cadenas que combinan las anteriores | Atajos |
